@@ -1,0 +1,48 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: llm-lab-deploy
+  namespace: llm-lab
+spec:
+  params:
+    - name: git-url
+      type: string
+    - name: git-revision
+      type: string
+      default: main
+  workspaces:
+    - name: shared-workspace
+  tasks:
+    - name: fetch-repo
+      taskSpec:
+        workspaces:
+          - name: source
+        steps:
+          - name: clone
+            image: alpine/git:2.47.2
+            script: |
+              #!/bin/sh
+              set -eux
+              git clone $(params.git-url) /workspace/source
+              cd /workspace/source
+              git checkout $(params.git-revision)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+    - name: deploy-k8s
+      runAfter:
+        - fetch-repo
+      taskSpec:
+        workspaces:
+          - name: source
+        steps:
+          - name: kubectl-apply
+            image: bitnami/kubectl:1.31
+            script: |
+              #!/bin/sh
+              set -eux
+              kubectl apply -k /workspace/source/k8s/base
+      workspaces:
+        - name: source
+          workspace: shared-workspace

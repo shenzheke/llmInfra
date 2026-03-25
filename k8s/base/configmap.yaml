@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: llm-lab
+data:
+  TENANT_KEYS_JSON: |
+    {
+      "key-a-basic": {"tenant": "tenant-a", "plan": "basic", "rps": 10, "burst": 20},
+      "key-b-pro": {"tenant": "tenant-b", "plan": "pro", "rps": 50, "burst": 100},
+      "key-c-enterprise": {"tenant": "tenant-c", "plan": "enterprise", "rps": 100, "burst": 200}
+    }
